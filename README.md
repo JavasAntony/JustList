@@ -1,13 +1,14 @@
 # JustList
 
-A music ranking and tier-list web app. Choose an Artist, Album, Decade, or Genre edition, discover tracks, and rank them into custom tiers.
+A music tier-list app for ranking tracks from an artist, album, decade, or genre edition.
 
-## Source files
-- `justlist-source.zip` — original project source bundle.
-- `justlist-social-poster-update.zip` — updated 9:16 Top 5 social poster implementation. Extract this over the source bundle to apply the update. It replaces `index.html`, `css/poster.css`, and `js/export.js`.
+## Features
+- Discover tracks and rank them into customizable S–F tiers.
+- Drag the next track into a tier to build a personal ranking.
+- Export the finished ranking as a portrait Y2K Archive poster PNG.
+- Share a text version of the ranking.
 
-## Social poster
-The update adds a dark neon 1080×1920 export with five numbered ranking slots, album artwork, and a CTA that follows the selected Artist, Album, or Genre edition.
+## Poster design
+The export is a **Tier Archive**, not a Top 5 list. It includes the JUSTLIST® archive header, catalog metadata, edition and artist/album/genre title, horizontal S–F tier rows with album artwork and track titles, and an archival footer.
 
-## Run locally
-Extract the source bundle, apply the update archive, then open `index.html` in a modern browser. Search and artwork use the iTunes Search API. PNG export uses html2canvas from CDN.
+The original source bundle is `justlist-source.zip`. Extract it to run the app locally. The app uses the iTunes Search API for track discovery and artwork, and html2canvas for PNG export.
