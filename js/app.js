@@ -5,6 +5,8 @@ function updateEditionUI(){
  const mode=$('#editionMode').value;
  $('#queryBox').classList.toggle('hidden',mode==='decade'||mode==='genre');
  $('#decadeSelect').classList.toggle('hidden',mode!=='decade');
+ $('#decadeCountry').classList.toggle('hidden',mode!=='decade');
+ $('#searchSuggestions').classList.toggle('hidden',mode!=='artist'&&mode!=='album');
  $('#genrePicker').classList.toggle('hidden',mode!=='genre');
  $('#albumPicker').classList.toggle('hidden',mode!=='album');
  $('#artistInput').placeholder=mode==='album'?'Enter artist or band name':'Search an artist or band';
@@ -56,6 +58,8 @@ async function runAlbumFlow(){
 function initJustList(){
  try{
   $('#editionMode').addEventListener('change',()=>setMode($('#editionMode').value));
+  document.querySelectorAll('#searchSuggestions [data-query]').forEach(btn=>btn.addEventListener('click',()=>{$('#artistInput').value=btn.dataset.query;$('#artistInput').focus()}));
+  $('#decadeCountry').addEventListener('change',()=>{songs=[];selectedSongId=null;render();$('#status').textContent='READY TO RANK'});
   $('#findBtn').addEventListener('click',()=>$('#editionMode').value==='album'?runAlbumFlow():runEditionSearch());
   $('#artistInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('#editionMode').value==='album'?runAlbumFlow():runEditionSearch()});
   $('#clearSearch').addEventListener('click',()=>{$('#artistInput').value='';$('#artistInput').focus();if($('#editionMode').value==='album'){albumChoices=[];$('#albumSelect').innerHTML='<option value="">Search an artist first</option>';updateEditionUI()}});
