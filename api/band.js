@@ -44,6 +44,18 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error("JustList MusicBrainz error:", error);
-    return res.status(502).json({ error: "Could not load band data right now." });
+    // Keep the quiz usable when MusicBrainz is temporarily unavailable.
+    // Track and album questions can still be generated from the iTunes catalog.
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    res.setHeader("Access-Control-Allow-Origin", "*");
+    return res.status(200).json({
+      id: null,
+      name: clean,
+      country: null,
+      type: "Group",
+      members: [],
+      source: "fallback",
+      warning: "Member data is temporarily unavailable."
+    });
   }
 }
