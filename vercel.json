@@ -1,6 +1,6 @@
 {
   "rewrites": [
     { "source": "/know-your-band", "destination": "/know-your-band.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
