@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eae7df">
+<title>Know Your Band — JustList</title>
+<link rel="stylesheet" href="/css/main.css"><link rel="stylesheet" href="/css/quiz.css">
+</head>
+<body class="quiz-page">
+<header><a class="brand brand-link" href="/"><div class="logo">Just<span>List</span></div><div class="tagline">Rank. Drag. Share.</div></a><a class="pill" href="/">← Back to JustList</a></header>
+<main class="quiz-main">
+<section class="quiz-hero"><div class="eyebrow">JUSTLIST ORIGINAL / V2</div><h1>KNOW YOUR<br><span>BAND.</span></h1><p>How much do you really know about your favorite band?</p></section>
+<section class="quiz-setup" id="setup">
+<label class="field-label" for="bandInput">CHOOSE YOUR BAND</label>
+<div class="band-search"><input id="bandInput" type="search" placeholder="Search a band — e.g. My Chemical Romance" autocomplete="off"><button id="loadBandBtn" class="primary">LOAD BAND ↗</button></div>
+<div class="suggestions"><span>TRY:</span><button data-band="My Chemical Romance">My Chemical Romance</button><button data-band="Linkin Park">Linkin Park</button><button data-band="Green Day">Green Day</button><button data-band="Blink-182">Blink-182</button></div>
+<div class="band-preview hidden" id="bandPreview"><div><div class="eyebrow">SELECTED BAND</div><h2 id="bandName">—</h2><p id="bandMeta">Loading band data…</p></div><div class="member-count"><strong id="memberCount">0</strong><span>MEMBERS FOUND</span></div></div>
+<div class="mode-grid">
+<button class="mode-card active" data-mode="casual"><span class="mode-kicker">01 / START HERE</span><strong>CASUAL</strong><span>Popular tracks, well-known albums and basic band knowledge.</span><small>10 QUESTIONS</small></button>
+<button class="mode-card" data-mode="true"><span class="mode-kicker">02 / GO DEEPER</span><strong>TRUE FAN</strong><span>Album details, deeper cuts and member knowledge.</span><small>15 QUESTIONS</small></button>
+</div>
+<button id="startQuizBtn" class="primary start-btn" disabled>LOAD A BAND FIRST ↗</button>
+<p class="data-note">Band member data is fetched once, then cached in this browser. MusicBrainz data is also CDN-cached by JustList.</p>
+<div class="quiz-status" id="setupStatus" aria-live="polite">READY WHEN YOU ARE.</div>
+</section>
+<section class="quiz-stage hidden" id="quizStage">
+<div class="quiz-top"><div><span class="eyebrow" id="quizModeLabel">CASUAL MODE</span><h2 id="quizBandTitle">—</h2></div><div class="quiz-progress"><strong id="questionNumber">01</strong><span id="questionTotal">/ 10</span></div></div>
+<div class="progress-track"><div id="progressFill"></div></div>
+<div class="question-card"><div class="question-type" id="questionType">GUESS THE SONG</div><h3 id="questionPrompt">Which song is this?</h3><div id="questionMedia" class="question-media"></div><div id="answerOptions" class="answer-options"></div><div id="answerFeedback" class="answer-feedback" aria-live="polite"></div><button id="nextQuestionBtn" class="primary next-btn" disabled>NEXT QUESTION ↗</button></div>
+</section>
+<section class="quiz-result hidden" id="resultStage">
+<div class="eyebrow">TEST COMPLETE / JUSTLIST V2</div><div class="result-band" id="resultBand">—</div><div class="result-score" id="resultScore">0<span>/100</span></div><div class="result-rank" id="resultRank">CASUAL LISTENER</div><p class="result-description" id="resultDescription">Your result is ready.</p>
+<div class="result-stats"><div><strong id="correctCount">0/10</strong><span>CORRECT</span></div><div><strong id="resultMode">CASUAL</strong><span>MODE</span></div><div><strong id="bestScore">—</strong><span>PERSONAL BEST</span></div></div>
+<div class="result-card" id="shareCard"><div class="share-card-top">JUSTLIST® <span>KNOW YOUR BAND.</span></div><div class="share-card-band" id="shareBand">MY CHEMICAL ROMANCE</div><div class="share-card-rank" id="shareRank">ULTIMATE FAN</div><div class="share-card-score" id="shareScore">100/100</div><div class="share-card-foot">PROVE YOUR MUSIC KNOWLEDGE / JUSTLIST V2</div></div>
+<div class="result-actions"><button class="primary" id="shareResultBtn">SHARE RESULT ↗</button><button class="sub-btn" id="retryBtn">TRY AGAIN ↻</button><a class="sub-btn" href="/">BACK TO TIER LIST</a></div>
+</section>
+<footer class="quiz-footer"><span>JUSTLIST © 2027</span><span>YOUR MUSIC. YOUR KNOWLEDGE.</span></footer>
+</main>
+<script src="/js/quiz.js"></script>
+</body></html>
