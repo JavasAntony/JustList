@@ -1,7 +1,7 @@
 const q = s => document.querySelector(s);
 const normalize = value => String(value || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const CACHE_PREFIX = "justlist:v2:band:";
-const TRACK_PREFIX = "justlist:v2:tracks:";
+const TRACK_PREFIX = "justlist:v3:tracks:";
 let selectedMode = "casual", bandData = null, tracks = [], albums = [], questions = [], questionIndex = 0, score = 0, answered = false, currentBest = 0;
 const decoys = ["Alex Turner","Hayley Williams","Dave Grohl","Billie Joe Armstrong","Chester Bennington","Gerard Way","Tom DeLonge","Amy Lee","Brandon Flowers","Thom Yorke","Patrick Stump","Serj Tankian","Damon Albarn","Liam Gallagher","Avril Lavigne","Corey Taylor"];
 function shuffle(items){const copy=[...items];for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}return copy}
@@ -24,20 +24,26 @@ async function loadBand(){
   }
   bandData=data;
   let trackData=cacheRead(trackCacheKey(data.name));
-  if(trackData){tracks=trackData;}
-  else{
+  // Never trust an old empty/partial cache: it can leave the start button disabled forever.
+  if(Array.isArray(trackData) && trackData.filter(t=>t && t.name && t.album).length>=4){
+   tracks=trackData.filter(t=>t && t.name && t.album);
+  }else{
    setStatus("LOADING TRACKS AND ALBUMS…");
-   const response=await fetch("/api/catalog?artist="+encodeURIComponent(data.name));
+   const response=await fetch("/api/catalog?artist="+encodeURIComponent(data.name),{cache:"no-store"});
    const payload=await response.json();
    if(!response.ok)throw new Error(payload.error||"Could not load song catalog.");
-   tracks=Array.isArray(payload.tracks)?payload.tracks:[];
+   const wanted=normalize(data.name);
+   tracks=(Array.isArray(payload.tracks)?payload.tracks:[]).filter(t=>{
+    const artist=normalize(t.artist);
+    return t && t.name && t.album && (artist===wanted || artist.includes(wanted));
+   });
    cacheWrite(trackCacheKey(data.name),tracks);
   }
-  albums=[...new Map(tracks.map(t=>[normalize(t.album),{name:t.album,art:t.art}])).values()];
-  q("#bandPreview").classList.remove("hidden");q("#bandName").textContent=data.name;q("#bandMeta").textContent=(data.country?data.country+" · ":"")+"MusicBrainz verified · "+tracks.length+" tracks indexed";
+  albums=[...new Map(tracks.filter(t=>t.album && t.art).map(t=>[normalize(t.album),{name:t.album,art:t.art}])).values()]);
+  q("#bandPreview").classList.remove("hidden");q("#bandName").textContent=data.name;q("#bandMeta").textContent=(data.country?data.country+" · ":"")+(data.source==="fallback"?"Band metadata unavailable · ":"MusicBrainz verified · ")+tracks.length+" tracks indexed";
   q("#memberCount").textContent=(data.members||[]).length;
   q("#startQuizBtn").disabled=tracks.length<4;q("#startQuizBtn").textContent=tracks.length>=4?"START "+(selectedMode==="casual"?"CASUAL":"TRUE FAN")+" TEST ↗":"NOT ENOUGH TRACK DATA";
-  if(!data.members?.length)setStatus("TRACKS READY. MUSICBRAINZ HAS NO MEMBER RELATIONSHIPS FOR THIS BAND.");
+  if(!data.members?.length)setStatus(tracks.length>=4?"READY — SONG AND ALBUM QUIZ AVAILABLE. MEMBER DATA UNAVAILABLE.":"NOT ENOUGH SONG DATA FOUND. TRY ANOTHER BAND.");
   else setStatus("READY — BAND DATA CACHED. "+data.members.length+" MEMBERS FOUND.");
  }catch(error){console.error(error);setStatus(error.message||"COULD NOT LOAD BAND.");}
  finally{button.disabled=false;button.textContent="LOAD BAND ↗"}
