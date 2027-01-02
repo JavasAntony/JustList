@@ -27,15 +27,11 @@ async function loadBand(){
   if(trackData){tracks=trackData;}
   else{
    setStatus("LOADING TRACKS AND ALBUMS…");
-   const params=new URLSearchParams({term:data.name,entity:"song",limit:"200"});
-   const response=await fetch("https://itunes.apple.com/search?"+params);
-   if(!response.ok)throw new Error("Could not load song data.");
-   const payload=await response.json();const unique=new Map();
-   (payload.results||[]).filter(item=>item.trackId&&item.trackName&&item.collectionName).forEach(item=>{
-    const key=normalize(item.trackName)+"::"+normalize(item.artistName);
-    if(!unique.has(key))unique.set(key,{id:item.trackId,name:item.trackName,album:item.collectionName,artist:item.artistName||data.name,art:(item.artworkUrl100||"").replace(/100x100bb/,"600x600bb"),preview:item.previewUrl||""});
-   });
-   tracks=[...unique.values()];cacheWrite(trackCacheKey(data.name),tracks);
+   const response=await fetch("/api/catalog?artist="+encodeURIComponent(data.name));
+   const payload=await response.json();
+   if(!response.ok)throw new Error(payload.error||"Could not load song catalog.");
+   tracks=Array.isArray(payload.tracks)?payload.tracks:[];
+   cacheWrite(trackCacheKey(data.name),tracks);
   }
   albums=[...new Map(tracks.map(t=>[normalize(t.album),{name:t.album,art:t.art}])).values()];
   q("#bandPreview").classList.remove("hidden");q("#bandName").textContent=data.name;q("#bandMeta").textContent=(data.country?data.country+" · ":"")+"MusicBrainz verified · "+tracks.length+" tracks indexed";
