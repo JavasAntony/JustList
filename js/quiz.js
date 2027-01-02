@@ -39,7 +39,7 @@ async function loadBand(){
    });
    cacheWrite(trackCacheKey(data.name),tracks);
   }
-  albums=[...new Map(tracks.filter(t=>t.album && t.art).map(t=>[normalize(t.album),{name:t.album,art:t.art}])).values()]);
+  albums=[...new Map(tracks.filter(t=>t.album && t.art).map(t=>[normalize(t.album),{name:t.album,art:t.art}])).values()];
   q("#bandPreview").classList.remove("hidden");q("#bandName").textContent=data.name;q("#bandMeta").textContent=(data.country?data.country+" · ":"")+(data.source==="fallback"?"Band metadata unavailable · ":"MusicBrainz verified · ")+tracks.length+" tracks indexed";
   q("#memberCount").textContent=(data.members||[]).length;
   q("#startQuizBtn").disabled=tracks.length<4;q("#startQuizBtn").textContent=tracks.length>=4?"START "+(selectedMode==="casual"?"CASUAL":"TRUE FAN")+" TEST ↗":"NOT ENOUGH TRACK DATA";
@@ -94,7 +94,8 @@ function renderQuestion(){
  const item=questions[questionIndex];answered=false;q("#questionNumber").textContent=String(questionIndex+1).padStart(2,"0");q("#progressFill").style.width=(questionIndex/questions.length*100)+"%";q("#questionType").textContent=item.type==="song"?"GUESS THE SONG":item.type==="tracklist"?"TRACKLIST QUIZ":item.type==="album"?"GUESS THE ALBUM":"GUESS THE MEMBER";q("#questionPrompt").textContent=item.prompt;
  const media=q("#questionMedia");media.innerHTML="";
  if(item.type==="song"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=item.track.preview;media.append(audio);const hint=document.createElement("span");hint.className="media-hint";hint.textContent="30-SECOND PREVIEW · APPLE ITUNES";media.append(hint);}
- if(item.type==="album"&&item.album.art){const img=document.createElement("img");img.src=item.album.art;img.alt="Album artwork";media.append(img);}\n if(item.type==="tracklist"&&item.track.art){const img=document.createElement("img");img.src=item.track.art;img.alt="Album artwork";media.append(img);}
+ if(item.type==="album"&&item.album.art){const img=document.createElement("img");img.src=item.album.art;img.alt="Album artwork";media.append(img);}
+ if(item.type==="tracklist"&&item.track.art){const img=document.createElement("img");img.src=item.track.art;img.alt="Album artwork";media.append(img);}
  const options=q("#answerOptions");options.innerHTML="";item.options.forEach(answer=>{const button=document.createElement("button");button.className="answer-option";button.textContent=answer;button.addEventListener("click",()=>chooseAnswer(button,answer));options.append(button)});
  q("#answerFeedback").textContent="";q("#answerFeedback").className="answer-feedback";q("#nextQuestionBtn").disabled=true;q("#nextQuestionBtn").textContent=questionIndex===questions.length-1?"SEE MY RESULT ↗":"NEXT QUESTION ↗";
 }
