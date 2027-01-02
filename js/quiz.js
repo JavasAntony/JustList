@@ -53,21 +53,28 @@ function optionsFrom(correct,pool){
 function makeQuestions(){
  const pool=[];
  const memberNames=[...new Set((bandData.members||[]).map(m=>m.name).filter(Boolean))];
- const songPool=shuffle(tracks.filter(t=>t.preview&&t.name));
+ const casualTracks=tracks.slice(0,Math.min(40,tracks.length));
+ const deepTracks=tracks.slice(Math.floor(tracks.length*0.35));
+ const chosenTracks=selectedMode==="casual"?casualTracks:deepTracks;
+ const songPool=shuffle(chosenTracks.filter(t=>t.preview&&t.name));
  const songNames=[...new Set(tracks.map(t=>t.name).filter(Boolean))];
  songPool.forEach(track=>{
   const options=optionsFrom(track.name,songNames);
   if(options.length>=2)pool.push({type:"song",prompt:"Listen to the preview. Which song is this?",track,correct:track.name,options});
+  if(selectedMode==="true"&&track.album){
+   const trackOptions=optionsFrom(track.name,songNames);
+   if(trackOptions.length>=2)pool.push({type:"tracklist",prompt:'Which song appears on "'+track.album+'"?',track,correct:track.name,options:trackOptions});
+  }
  });
- const albumPool=shuffle(albums.filter(a=>a.name));
+ const albumPool=selectedMode==="casual"?albums.slice(0,Math.min(12,albums.length)):albums;
  const albumNames=[...new Set(albums.map(a=>a.name).filter(Boolean))];
- albumPool.forEach(album=>{
+ shuffle(albumPool.filter(a=>a.name)).forEach(album=>{
   const options=optionsFrom(album.name,albumNames);
   if(options.length>=2)pool.push({type:"album",prompt:"Which album does this artwork belong to?",album,correct:album.name,options});
  });
  if(memberNames.length){
   const decoyPool=shuffle(decoys.filter(name=>!memberNames.some(member=>normalize(member)===normalize(name))));
-  memberNames.forEach(member=>{
+  shuffle(memberNames).forEach(member=>{
    const options=shuffle([member,...decoyPool.slice(0,3)]);
    if(options.length>=2)pool.push({type:"member",prompt:"Which person is listed in this band's MusicBrainz member data?",correct:member,options});
   });
@@ -82,10 +89,10 @@ function startQuiz(){
  questionIndex=0;score=0;answered=false;q("#setup").classList.add("hidden");q("#resultStage").classList.add("hidden");q("#quizStage").classList.remove("hidden");q("#quizBandTitle").textContent=bandData.name;q("#quizModeLabel").textContent=selectedMode==="casual"?"CASUAL MODE":"TRUE FAN MODE";q("#questionTotal").textContent="/ "+questions.length;renderQuestion();
 }
 function renderQuestion(){
- const item=questions[questionIndex];answered=false;q("#questionNumber").textContent=String(questionIndex+1).padStart(2,"0");q("#progressFill").style.width=(questionIndex/questions.length*100)+"%";q("#questionType").textContent=item.type==="song"?"GUESS THE SONG":item.type==="album"?"GUESS THE ALBUM":"GUESS THE MEMBER";q("#questionPrompt").textContent=item.prompt;
+ const item=questions[questionIndex];answered=false;q("#questionNumber").textContent=String(questionIndex+1).padStart(2,"0");q("#progressFill").style.width=(questionIndex/questions.length*100)+"%";q("#questionType").textContent=item.type==="song"?"GUESS THE SONG":item.type==="tracklist"?"TRACKLIST QUIZ":item.type==="album"?"GUESS THE ALBUM":"GUESS THE MEMBER";q("#questionPrompt").textContent=item.prompt;
  const media=q("#questionMedia");media.innerHTML="";
  if(item.type==="song"){const audio=document.createElement("audio");audio.controls=true;audio.preload="none";audio.src=item.track.preview;media.append(audio);const hint=document.createElement("span");hint.className="media-hint";hint.textContent="30-SECOND PREVIEW · APPLE ITUNES";media.append(hint);}
- if(item.type==="album"&&item.album.art){const img=document.createElement("img");img.src=item.album.art;img.alt="Album artwork";media.append(img);}
+ if(item.type==="album"&&item.album.art){const img=document.createElement("img");img.src=item.album.art;img.alt="Album artwork";media.append(img);}\n if(item.type==="tracklist"&&item.track.art){const img=document.createElement("img");img.src=item.track.art;img.alt="Album artwork";media.append(img);}
  const options=q("#answerOptions");options.innerHTML="";item.options.forEach(answer=>{const button=document.createElement("button");button.className="answer-option";button.textContent=answer;button.addEventListener("click",()=>chooseAnswer(button,answer));options.append(button)});
  q("#answerFeedback").textContent="";q("#answerFeedback").className="answer-feedback";q("#nextQuestionBtn").disabled=true;q("#nextQuestionBtn").textContent=questionIndex===questions.length-1?"SEE MY RESULT ↗":"NEXT QUESTION ↗";
 }
