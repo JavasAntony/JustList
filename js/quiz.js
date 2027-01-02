@@ -30,8 +30,7 @@ async function loadBand(){
    const params=new URLSearchParams({term:data.name,entity:"song",limit:"200"});
    const response=await fetch("https://itunes.apple.com/search?"+params);
    if(!response.ok)throw new Error("Could not load song data.");
-   const payload=await response.json();
-   const unique=new Map();
+   const payload=await response.json();const unique=new Map();
    (payload.results||[]).filter(item=>item.trackId&&item.trackName&&item.collectionName).forEach(item=>{
     const key=normalize(item.trackName)+"::"+normalize(item.artistName);
     if(!unique.has(key))unique.set(key,{id:item.trackId,name:item.trackName,album:item.collectionName,artist:item.artistName||data.name,art:(item.artworkUrl100||"").replace(/100x100bb/,"600x600bb"),preview:item.previewUrl||""});
@@ -47,33 +46,36 @@ async function loadBand(){
  }catch(error){console.error(error);setStatus(error.message||"COULD NOT LOAD BAND.");}
  finally{button.disabled=false;button.textContent="LOAD BAND ↗"}
 }
-function optionsFrom(correct,pool){const candidates=shuffle(pool.filter(x=>x&&x!==correct));return shuffle([correct,...candidates.slice(0,3)])}
+function optionsFrom(correct,pool){
+ const unique=[...new Set(pool.filter(x=>x&&x!==correct))];
+ return shuffle([correct,...shuffle(unique).slice(0,3)]);
+}
 function makeQuestions(){
- const list=[];const memberNames=(bandData.members||[]).map(m=>m.name);const count=selectedMode==="casual"?10:15;
- const songPool=shuffle(tracks.filter(t=>t.preview));
+ const pool=[];
+ const memberNames=[...new Set((bandData.members||[]).map(m=>m.name).filter(Boolean))];
+ const songPool=shuffle(tracks.filter(t=>t.preview&&t.name));
+ const songNames=[...new Set(tracks.map(t=>t.name).filter(Boolean))];
+ songPool.forEach(track=>{
+  const options=optionsFrom(track.name,songNames);
+  if(options.length>=2)pool.push({type:"song",prompt:"Listen to the preview. Which song is this?",track,correct:track.name,options});
+ });
  const albumPool=shuffle(albums.filter(a=>a.name));
- const memberPool=shuffle(memberNames);
- const decoyPool=decoys.filter(name=>!memberNames.some(m=>normalize(m)===normalize(name)));
- let songIndex=0,albumIndex=0,memberIndex=0;
- while(list.length<count){
-  const type=selectedMode==="casual"?["song","album","song","member"][list.length%4]:["song","album","member","song","album"][list.length%5];
-  if(type==="song"&&songPool.length){
-   const track=songPool[songIndex++%songPool.length];const distractors=optionsFrom(track.name,tracks.map(t=>t.name));
-   if(distractors.length>=2)list.push({type:"song",prompt:"Listen to the preview. Which song is this?",track,correct:track.name,options:distractors});
-  }else if(type==="album"&&albumPool.length){
-   const album=albumPool[albumIndex++%albumPool.length];const opts=optionsFrom(album.name,albums.map(a=>a.name));
-   if(opts.length>=2)list.push({type:"album",prompt:"Which album does this artwork belong to?",album,correct:album.name,options:opts});
-  }else if(type==="member"&&memberPool.length&&decoyPool.length){
-   const member=memberPool[memberIndex++%memberPool.length];const opts=shuffle([member,...shuffle(decoyPool).slice(0,3)]);
-   list.push({type:"member",prompt:"Which person is listed in this band's MusicBrainz member data?",correct:member,options:opts});
-  }else if(songPool.length){
-   const track=songPool[songIndex++%songPool.length];list.push({type:"song",prompt:"Which song is this?",track,correct:track.name,options:optionsFrom(track.name,tracks.map(t=>t.name))});
-  }else if(albumPool.length){
-   const album=albumPool[albumIndex++%albumPool.length];list.push({type:"album",prompt:"Which album does this artwork belong to?",album,correct:album.name,options:optionsFrom(album.name,albums.map(a=>a.name))});
-  }else break;
-  if(list.length>count+4)break;
+ const albumNames=[...new Set(albums.map(a=>a.name).filter(Boolean))];
+ albumPool.forEach(album=>{
+  const options=optionsFrom(album.name,albumNames);
+  if(options.length>=2)pool.push({type:"album",prompt:"Which album does this artwork belong to?",album,correct:album.name,options});
+ });
+ if(memberNames.length){
+  const decoyPool=shuffle(decoys.filter(name=>!memberNames.some(member=>normalize(member)===normalize(name))));
+  memberNames.forEach(member=>{
+   const options=shuffle([member,...decoyPool.slice(0,3)]);
+   if(options.length>=2)pool.push({type:"member",prompt:"Which person is listed in this band's MusicBrainz member data?",correct:member,options});
+  });
  }
- return shuffle(list).slice(0,count);
+ const count=selectedMode==="casual"?10:15;
+ if(!pool.length)return [];
+ const mixed=shuffle(pool);
+ return Array.from({length:count},(_,i)=>mixed[i%mixed.length]);
 }
 function startQuiz(){
  questions=makeQuestions();if(questions.length<5){setStatus("NOT ENOUGH VERIFIED DATA TO BUILD A TEST.");return}
@@ -102,6 +104,10 @@ async function shareResult(){
  if(navigator.share){try{await navigator.share({title:"My Know Your Band result",text})}catch{}}
  else{try{await navigator.clipboard.writeText(text);q("#shareResultBtn").textContent="RESULT COPIED ✓"}catch{q("#shareResultBtn").textContent="SHARE UNAVAILABLE"}}
 }
+async function exportResult(){
+ if(!window.html2canvas){q("#exportResultBtn").textContent="EXPORT UNAVAILABLE";return}
+ try{const canvas=await html2canvas(q("#shareCard"),{backgroundColor:"#111",scale:2});const link=document.createElement("a");link.download="justlist-know-your-band.png";link.href=canvas.toDataURL("image/png");link.click();q("#exportResultBtn").textContent="PNG EXPORTED ✓"}catch(error){console.error(error);q("#exportResultBtn").textContent="EXPORT FAILED"}
+}
 q("#loadBandBtn").addEventListener("click",loadBand);
 q("#bandInput").addEventListener("keydown",event=>{if(event.key==="Enter")loadBand()});
 document.querySelectorAll("[data-band]").forEach(button=>button.addEventListener("click",()=>{q("#bandInput").value=button.dataset.band;loadBand()}));
@@ -109,4 +115,5 @@ document.querySelectorAll("[data-mode]").forEach(button=>button.addEventListener
 q("#startQuizBtn").addEventListener("click",startQuiz);
 q("#nextQuestionBtn").addEventListener("click",()=>{questionIndex++;if(questionIndex>=questions.length)finishQuiz();else renderQuestion()});
 q("#shareResultBtn").addEventListener("click",shareResult);
+q("#exportResultBtn").addEventListener("click",exportResult);
 q("#retryBtn").addEventListener("click",()=>{q("#resultStage").classList.add("hidden");q("#setup").classList.remove("hidden");startQuiz()});
